@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myresume-backend
+  namespace: myresume
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: myresume-backend
+  template:
+    metadata:
+      labels:
+        app: myresume-backend
+    spec:
+      containers:
+        - name: backend
+          image: gcr.io/YOUR_PROJECT_ID/myresume-backend:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: DB_HOST
+              value: postgres
+            - name: DB_USER
+              value: myresume_user
+            - name: DB_PASSWORD
+              value: password
+            - name: DB_NAME
+              value: myresume
+            - name: DB_PORT
+              value: "5432"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: myresume-backend
+  namespace: myresume
+spec:
+  selector:
+    app: myresume-backend
+  ports:
+    - protocol: TCP
+      port: 3000
+      targetPort: 3000
+  type: ClusterIP
